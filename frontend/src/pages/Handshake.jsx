@@ -20,7 +20,7 @@ export default function Handshake() {
       </div>
       {err && <div className="err">{err}</div>}
       <table>
-        <thead><tr><th>编号</th><th>会话</th><th>步号</th><th>结果</th><th>时间</th></tr></thead>
+        <thead><tr><th>编号</th><th>会话</th><th>步号</th><th>结果</th><th>放行锚定的格子</th><th>时间</th></tr></thead>
         <tbody>
           {rows.map((r) => (
             <tr key={r.id}>
@@ -28,6 +28,22 @@ export default function Handshake() {
               <td className="mono">{r.session_id}</td>
               <td className="mono">{r.step_no}</td>
               <td><span className={"pill" + (r.result === "失败" ? " bad" : "")}>{r.result}</span></td>
+              <td>
+                {r.cell_projection ? (
+                  <div
+                    className="cell-text"
+                    title={`格子#${r.cell_id} · 格子时刻 ${r.cell_at ?? ""}`}
+                  >
+                    <span className={"tag " + (r.cell_projection.startsWith("亮") ? "on" : "off")}>
+                      {r.cell_projection.startsWith("亮") ? "亮格" : "灭格"}
+                    </span>{" "}
+                    {r.cell_projection}
+                    <div className="cell-id mono">格子#{r.cell_id} · {r.cell_at}</div>
+                  </div>
+                ) : (
+                  <span className="muted-text">无锚格（LCA-11 前旧回执）</span>
+                )}
+              </td>
               <td className="mono">{r.at}</td>
             </tr>
           ))}

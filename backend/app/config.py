@@ -21,3 +21,15 @@ LAMP_FAULT_INJECT = os.environ.get("NETBOND_LAMP_FAULT", "")
 
 # 冻结的灯证权威夹具编号（缺 LCA 旁证即打回）。
 LCA_FIXTURE_ID = "LCA-10"
+
+# LCA-11 · 格子时刻账
+#   一条握手回执的成败只对应「推进一步」那一刻读到的廊格：回执同事务锚定格 id/投影/时刻，
+#   事后刷新廊只追加新格，绝不回改回执。刷新廊是独立动作，不藏在握手判定里。
+# 握手半截切断注入点，仅用于可复跑夹具的「半截」脚本。生产留空。
+#   after_receipt —— 回执行已写、事务收口前崩，整笔回滚（回执/会话/格子都回到走之前）
+STEP_FAULT_INJECT = os.environ.get("NETBOND_STEP_FAULT", "")
+if STEP_FAULT_INJECT not in ("", "after_receipt"):
+    raise ValueError(f"NETBOND_STEP_FAULT 只能是 '' / after_receipt，收到 {STEP_FAULT_INJECT!r}")
+
+# 冻结的格子时刻夹具编号（缺时刻对账旁证即打回）。
+MOMENT_FIXTURE_ID = "LCA-11"

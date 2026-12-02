@@ -65,6 +65,9 @@ def init_schema(conn: sqlite3.Connection) -> None:
           result TEXT NOT NULL,
           at TEXT NOT NULL,
           detail TEXT,
+          cell_id INTEGER,
+          cell_projection TEXT,
+          cell_at TEXT,
           FOREIGN KEY(session_id) REFERENCES join_sessions(id)
         );
         CREATE TABLE IF NOT EXISTS rollback_marks (
@@ -108,3 +111,12 @@ def init_schema(conn: sqlite3.Connection) -> None:
         );
         """
     )
+    # 旧库补 LCA-11 时刻锚定列（新库 CREATE 已含；SQLite 无 ADD COLUMN IF NOT EXISTS）。
+    step_cols = {r["name"] for r in conn.execute("PRAGMA table_info(handshake_steps)").fetchall()}
+    for col, ddl in (
+        ("cell_id", "ALTER TABLE handshake_steps ADD COLUMN cell_id INTEGER"),
+        ("cell_projection", "ALTER TABLE handshake_steps ADD COLUMN cell_projection TEXT"),
+        ("cell_at", "ALTER TABLE handshake_steps ADD COLUMN cell_at TEXT"),
+    ):
+        if col not in step_cols:
+            conn.execute(ddl)

@@ -161,6 +161,56 @@ th { color: var(--muted); font-weight: 700; font-size: 0.8rem; }
 .stat b { display: block; font-size: 1.35rem; font-family: var(--mono); }
 .stat b.bad { color: var(--coral); }
 .stat span { color: var(--muted); font-size: 0.8rem; font-weight: 700; }
+/* LCA-11 格子时刻账 */
+.stage > .panel + .panel { margin-top: 1rem; }
+.caption {
+  margin: -0.2rem 0 0.85rem;
+  color: var(--muted);
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1.55;
+  max-width: 62rem;
+}
+.sub-h {
+  margin: 1.1rem 0 0.5rem;
+  font-size: 0.95rem;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.notice {
+  background: rgba(0, 168, 154, 0.1);
+  border: 1px solid rgba(0, 168, 154, 0.3);
+  color: var(--teal-deep);
+  border-radius: 12px;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.86rem;
+  font-weight: 600;
+  margin: 0 0 0.7rem;
+  line-height: 1.5;
+}
+.table-scroll { overflow-x: auto; }
+.cell-text {
+  max-width: 30rem;
+  line-height: 1.45;
+  word-break: break-all;
+}
+.ledger-table .cell-text { max-width: 22rem; }
+.cell-id { color: var(--muted); font-size: 0.76rem; margin-top: 0.15rem; }
+.muted-text { color: var(--muted); }
+.ok-text { color: var(--teal-deep); font-weight: 800; }
+.bad-text { color: var(--coral); font-weight: 800; }
+.tag {
+  display: inline-block;
+  padding: 0.08rem 0.42rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight:  800;
+  white-space: nowrap;
+}
+.tag.on { background: rgba(0, 168, 154, 0.16); color: var(--teal-deep); }
+.tag.off { background: rgba(22, 48, 60, 0.1); color: var(--muted); }
+.pill.warn-pill { background: rgba(232, 93, 76, 0.14); color: var(--coral); }
+button:disabled { opacity: 0.55; cursor: not-allowed; }
 @media (max-width: 720px) {
   .hero, .stage { padding-left: 1rem; padding-right: 1rem; }
 }

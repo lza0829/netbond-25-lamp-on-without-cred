@@ -1,8 +1,10 @@
 from __future__ import annotations
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
+from app import config
 from app.db import db
 from app.services.common import now_iso, row_dict
+from app.services.lane_cell import cell_moment, judge_admission
 
 router = APIRouter(tags=["握手轨"])
 
@@ -31,12 +33,34 @@ def advance(body: StepIn):
             "SELECT COALESCE(MAX(step_no),0)+1 AS n FROM handshake_steps WHERE session_id=?",
             (body.session_id,),
         ).fetchone()["n"]
-        from app.services.lane_cell import admit_from_cell
-        result = "通过" if admit_from_cell(conn, s["device_id"], body.ok) else "失败"
+
+        # LCA-11：这一步唯一的时刻——放行这一下读到的廊格。
+        # 回执与这一格同事务落库并互相锚定；判定只读不写格。
+        moment = cell_moment(conn, s["device_id"])
+        admitted = judge_admission(conn, s["device_id"], body.ok, moment)
+        result = "通过" if admitted else "失败"
         cur = conn.execute(
-            "INSERT INTO handshake_steps(session_id, step_no, result, at, detail) VALUES (?,?,?,?,?)",
-            (body.session_id, n, result, now_iso(), body.detail or ""),
+            """INSERT INTO handshake_steps
+               (session_id, step_no, result, at, detail, cell_id, cell_projection, cell_at)
+               VALUES (?,?,?,?,?,?,?,?)""",
+            (
+                body.session_id,
+                n,
+                result,
+                now_iso(),
+                body.detail or "",
+                moment["cell_id"],
+                moment["格子"] or None,
+                moment["at"],
+            ),
         )
+        step_id = cur.lastrowid
+
+        # 半截切断注入点：回执已写上、事务尚未收口即断 -> db() 整笔回滚，
+        # 回执不留、会话状态不动、廊格也不被这一步改写（本步本来就不写格）。
+        if config.STEP_FAULT_INJECT == "after_receipt":
+            raise RuntimeError("LCA-11 注入：回执已写、格子时刻账未收口即切断")
+
         if not body.ok:
             conn.execute(
                 "UPDATE join_sessions SET status='握手失败', detail=? WHERE id=?",
@@ -74,4 +98,4 @@ def advance(body: StepIn):
                 "UPDATE join_sessions SET status='握手中', detail=? WHERE id=?",
                 (f"已至第{n}步", body.session_id),
             )
-        return row_dict(conn.execute("SELECT * FROM handshake_steps WHERE id=?", (cur.lastrowid,)).fetchone())
+        return row_dict(conn.execute("SELECT * FROM handshake_steps WHERE id=?", (step_id,)).fetchone())
